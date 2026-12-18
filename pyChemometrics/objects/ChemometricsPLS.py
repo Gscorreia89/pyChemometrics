@@ -732,7 +732,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         Obtain the parameters for the Hotelling T2 ellipse at the desired significance level.
 
         :param list comps: List of components to calculate the Hotelling T2, None for all. The default are the first two,
-        or the only one in a model with a single component.
+            or the only one in a model with a single component.
         :param float alpha: Significant level for the F statistic.
         :return: List with the Hotelling T2 ellipse radii
         :rtype: list
@@ -900,7 +900,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
 
         The results from any previous cross-validation are replaced, and they are removed when the model is fitted again.
 
-        The Stdev_ values of the model parameters (loadings, weights, rotations, coefficients and VIP) are Martens jackknife standard errors, to be used
+        The ``Stdev_`` values of the model parameters (loadings, weights, rotations, coefficients and VIP) are Martens jackknife standard errors, to be used
         as their uncertainty. For the performance metrics, these are standard deviations between cross-validation rounds.
 
         :param x: Data matrix to fit the PLS model.
@@ -908,12 +908,12 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :param y: Data matrix to fit the PLS model.
         :type y: numpy.ndarray, shape [n_samples, n_features]
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        GroupKFold if there are groups (with one fold per group if there are less than 7).
+            GroupKFold if there are groups (with one fold per group if there are less than 7).
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param bool outputdist: Output the whole distribution for. Useful when ShuffleSplit or CrossValidators other than KFold.
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        always kept together, otherwise Q2 is too optimistic. cv_method must do that too (GroupKFold, LeaveOneGroupOut,
-        GroupShuffleSplit...).
+            always kept together, otherwise Q2 is too optimistic. cv_method must do that too (GroupKFold, LeaveOneGroupOut,
+            GroupShuffleSplit...).
         :type groups: array-like, shape [n_samples], or None
         :param kwargs crossval_kwargs: Keyword arguments to be passed to the sklearn.Pipeline during cross-validation
         :return:
@@ -1123,7 +1123,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :param int total_comps: Maximum number of components.
         :param splits: List of (training, test) sample indices.
         :return: PRESS, shape [total_comps, n_responses], and the sum of squares of each Y around the mean of the whole
-        dataset, shape [n_responses]. Both are in the scale of the training sets, as in cross_validation.
+            dataset, shape [n_responses]. Both are in the scale of the training sets, as in cross_validation.
         """
         press, ss = np.zeros((total_comps, y.shape[1])), np.zeros(y.shape[1])
         model = deepcopy(self)
@@ -1166,7 +1166,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :param cv_method: scikit-learn CrossValidator object, by default a random 7-fold, or GroupKFold if there are groups.
         :param groups: Group of each sample, to be kept together, as in cross_validation.
         :return: Dictionary with R2Y and Q2Y per number of components, Q2VY (one row per number of components, one
-        column per Y variable) and the suggested number, None if Q2Y is still increasing.
+            column per Y variable) and the suggested number, None if Q2Y is still increasing.
         :rtype: dict
         """
         x, y = self._check_component_selection(x, y, total_comps)
@@ -1216,14 +1216,14 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :type y: numpy.ndarray, shape [n_samples, n_responses]
         :param int total_comps: Maximum number of components to fit.
         :param int repeats: Number of repeats, each with other random splits. Not useful if outer_cv and inner_cv always give
-        the same ones.
+            the same ones.
         :param outer_cv: scikit-learn CrossValidator object for the test sets, by default a random 7-fold, or GroupKFold
-        if there are groups.
+            if there are groups.
         :param inner_cv: The same, to choose the number of components in each training set.
         :param groups: Group of each sample, to be kept together in both loops, as in cross_validation.
         :param bool plot: Plot how many times each number of components was chosen, and Q2Y in each repeat.
         :return: Dictionary with Q2Y per repeat, Q2VY (one row per repeat, one column per Y variable), the chosen number
-        of components (one list per repeat, with one value per test set) and the suggested number.
+            of components (one list per repeat, with one value per test set) and the suggested number.
         :rtype: dict
         """
         x, y = self._check_component_selection(x, y, total_comps)
@@ -1293,7 +1293,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :type y: numpy.ndarray, shape [n_samples, n_features]
         :param int nperms: Number of permutations to perform.
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        GroupKFold if there are groups.
+            GroupKFold if there are groups.
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param groups: Group of each sample, as in cross_validation. All the samples of a group must have the same Y.
         :type groups: array-like, shape [n_samples], or None
@@ -1467,7 +1467,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :param y: Data matrix to fit the PLS model.
         :type y: numpy.ndarray, shape [n_samples, n_features]
         :return: dictionary object containing the total Sum of Squares and the cumulative residual Sum of Squares
-        per component, for both the X and Y data blocks.
+            per component, for both the X and Y data blocks.
         :rtype: dict
         """
 

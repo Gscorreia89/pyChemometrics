@@ -531,28 +531,28 @@ class ChemometricsPCA(BaseEstimator, PCAPlotMixin):
         values. It is NaN for constant variables.
 
         Stdev_Loadings is the Martens jackknife standard error of the loadings, to be used as their uncertainty. The other
-        Stdev_ values are standard deviations between cross-validation rounds.
+        ``Stdev_`` values are standard deviations between cross-validation rounds.
 
         The results from any previous cross-validation are replaced, and they are removed when the model is fitted again.
 
         :param x: Data matrix.
         :type x: numpy.ndarray, shape [n_samples, n_features]
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        GroupKFold if there are groups (with one fold per group if there are less than 7).
+            GroupKFold if there are groups (with one fold per group if there are less than 7).
         :type cv_method: BaseCrossValidator or None
         :param bool outputdist: Output the whole distribution for the cross validated parameters.
-        Useful when using ShuffleSplit or CrossValidators other than KFold.
+            Useful when using ShuffleSplit or CrossValidators other than KFold.
         :param bool press_impute: Predict each value of the test set from the other variables of the same sample. If False,
-        use row wise cross-validation, where the value being predicted is also used to obtain the scores. The
-        Q2X is then too optimistic and increases with every component, so it can't be used to select their number.
+            use row wise cross-validation, where the value being predicted is also used to obtain the scores. The
+            Q2X is then too optimistic and increases with every component, so it can't be used to select their number.
         :param bool bicv: Additionally compute bi-cross-validated Q2X (Q2X_BCV) via _bicross_validation.
-        See Owen & Perry (2009), Bi-cross-validation of the SVD and the nonnegative matrix factorization.
+            See Owen & Perry (2009), Bi-cross-validation of the SVD and the nonnegative matrix factorization.
         :param int bicv_row_folds: Number of row folds for bi-cross-validation.
         :param int bicv_col_folds: Number of column folds for bi-cross-validation.
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        always kept together, also in the bi-cross-validation. Otherwise Q2X is too optimistic, as each sample is
-        predicted by a model which already has its replicates. cv_method must keep them together too (GroupKFold,
-        LeaveOneGroupOut, GroupShuffleSplit...).
+            always kept together, also in the bi-cross-validation. Otherwise Q2X is too optimistic, as each sample is
+            predicted by a model which already has its replicates. cv_method must keep them together too (GroupKFold,
+            LeaveOneGroupOut, GroupShuffleSplit...).
         :type groups: array-like, shape [n_samples], or None
         :return: Adds a dictionary cvParameters to the object, containing the cross validation results
         :rtype: dict
@@ -822,7 +822,7 @@ class ChemometricsPCA(BaseEstimator, PCAPlotMixin):
         :param sklearn.BaseCrossValidator cv_method: By default a random 7-fold, or groupkfold if there are groups
         :param None or float stopping_condition:
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
+            kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
         :return:
         """
         r2, q2 = [], []

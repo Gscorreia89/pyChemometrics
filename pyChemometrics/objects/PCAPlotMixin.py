@@ -25,7 +25,7 @@ class PCAPlotMixin(PlotMixin, metaclass=ABCMeta):
 
         :param comps: One or two components to plot, starting from 0
         :param color: Variable used to color points: class labels, or a continuous variable (non-integer numbers, or more than
-        10 different integers)
+            10 different integers)
         :param str color_label: Name of the color variable
         :param labels: Names of the samples, by default their position
         :param float alpha: Significance level of the Hotelling T2 limit
@@ -97,9 +97,9 @@ class PCAPlotMixin(PlotMixin, metaclass=ABCMeta):
         :param x: Data matrix [n samples, m variables]
         :param total_comps: Maximum number of components to fit
         :param cv_method: scikit-learn Base Cross-Validator to use, by default a random 7-fold,
-        or GroupKFold if there are groups
+            or GroupKFold if there are groups
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
+            kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
         :return: Figure with R2X and Q2X Goodness of fit metrics per component
         """
         # Same splits for all, so that the differences are only due to the number of components
@@ -128,9 +128,9 @@ class PCAPlotMixin(PlotMixin, metaclass=ABCMeta):
         :param total_comps: Maximum number of components to fit
         :param repeats: Number of CV procedure repeats
         :param cv_method: scikit-learn Base Cross-Validator to use, by default a random 7-fold,
-        or GroupKFold if there are groups
+            or GroupKFold if there are groups
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
+            kept together, so cv_method must do that too (GroupKFold, LeaveOneGroupOut...).
         :return: Violin plot with Q2X values and distribution per component number.
         """
 

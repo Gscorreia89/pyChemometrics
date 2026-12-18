@@ -45,7 +45,7 @@ def hotelling_limit(scores, alpha=0.05):
     :param numpy.ndarray scores: Scores of the samples used to fit the model, shape [n_samples, 1 or 2]
     :param float alpha: Significance level
     :return: Function which finds the points outside of the limit, and the outline of the ellipse, shape [n_points, 2], or
-    the lower and upper limits for a single component.
+        the lower and upper limits for a single component.
     :rtype: tuple
     """
     n, k = scores.shape

@@ -64,7 +64,7 @@ def classification_metrics(classes, y, y_pred, class_score):
     :param numpy.ndarray y_pred: Vector with the predicted class labels.
     :param numpy.ndarray class_score: Continuous score for the second class, or one column per class if there are more than 2.
     :return: Dictionary with the classification metrics. ROC and AUC are NaN where a class, or all the others,
-    are missing from y, as these are not defined in that case.
+        are missing from y, as these are not defined in that case.
     :rtype: dict
     """
     # Grid of False positive ratios to standardize the ROC curves

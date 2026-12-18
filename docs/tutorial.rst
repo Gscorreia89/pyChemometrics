@@ -193,7 +193,7 @@ The cvParameters dictionary contains these keys:
     - Q2Y: The variance of Y predicted by the model in the test sets.
     - Q2X: The variance of X predicted from Y in the test sets.
     - Q2VY, Q2VX: The same as Q2Y and Q2X, but for each variable.
-    - Mean_ and Stdev_ of each model parameter: Average during cross-validation and Martens jackknife standard error.
+    - ``Mean_`` and ``Stdev_`` of each model parameter: Average during cross-validation and Martens jackknife standard error.
     - Rounds: R2Y and R2X of the training and held-out samples in each round, used by plot_cv_metrics. For the held-out
       samples these are 1 - PRESS/SS with the SS around the mean of the training samples, so that nothing from the
       held-out samples is used. MeanR2Y_Test and MeanR2X_Test are their averages.
@@ -405,6 +405,11 @@ which is related to Y, and ``ncomps - 1`` orthogonal components, with systematic
     # Loadings of the predictive component, and of the second orthogonal one
     model.plot_model_parameters('p_pred', xaxis=ppm)
     model.plot_model_parameters('p_ortho', orthogonal_component=2, xaxis=ppm)
+    # S-plot of the predictive component: covariance (size) against correlation (reliability) of each variable
+    model.plot_splot()
+
+The S-plot is meant for mean centred or Pareto scaled data. With unit variance scaling, as in this example, the covariance
+is proportional to the correlation and the points are in a straight line.
 
 The predictions of Y are exactly the same as those of a PLS model with the same number of components, and so are R2Y,
 Q2Y and the classification metrics. What

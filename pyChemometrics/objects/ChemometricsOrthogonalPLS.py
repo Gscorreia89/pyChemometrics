@@ -550,7 +550,7 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         component and the chosen orthogonal components.
 
         :param list orth_comps: Orthogonal components to use together with the predictive one, starting from 0. None
-        for all. The default is the first one, or only the predictive component in a model without orthogonal ones.
+            for all. The default is the first one, or only the predictive component in a model without orthogonal ones.
         :param float alpha: Significance level for the F statistic.
         :return: The Hotelling T2 ellipse radii, the predictive component first.
         :rtype: numpy.ndarray
@@ -646,7 +646,7 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
 
         :param x: Data matrix [n samples, m variables]
         :param orth_comps: Orthogonal components to use together with the predictive one (for Hotelling T2 only),
-        starting from 0. All by default.
+            starting from 0. All by default.
         :param measure: Hotelling T2 or DmodX
         :param alpha: Significance level
         :return: List with row indices of X matrix
@@ -672,7 +672,7 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         round, which uses nothing from the held-out ones. Q2Y is the same as the one of a PLS model
         with the same number of components. Q2X is for the prediction of X from Y, as R2X.
 
-        The Stdev_ values of the model parameters (loadings, weights, rotations, coefficients, and the total, predictive and
+        The ``Stdev_`` values of the model parameters (loadings, weights, rotations, coefficients, and the total, predictive and
         orthogonal VIP) are Martens jackknife
         standard errors, to be used as their uncertainty. For the performance metrics, these are standard deviations
         between cross-validation rounds. The parameters have one column per component, the predictive one first.
@@ -684,12 +684,12 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         :param y: Response.
         :type y: numpy.ndarray, shape [n_samples] or [n_samples, 1]
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        GroupKFold if there are groups (with one fold per group if there are less than 7).
+            GroupKFold if there are groups (with one fold per group if there are less than 7).
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param bool outputdist: Output the values of every cross-validation round.
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        always kept together, otherwise Q2 is too optimistic. cv_method must do that too (GroupKFold, LeaveOneGroupOut,
-        GroupShuffleSplit...).
+            always kept together, otherwise Q2 is too optimistic. cv_method must do that too (GroupKFold, LeaveOneGroupOut,
+            GroupShuffleSplit...).
         :type groups: array-like, shape [n_samples], or None
         :return: Adds a dictionary cvParameters to the object, containing the cross validation results
         :raise TypeError: If the cv_method passed is not a scikit-learn CrossValidator object.
@@ -822,8 +822,8 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         :param cv_method: scikit-learn CrossValidator object, by default a random 7-fold, or GroupKFold if there are groups.
         :param groups: Group of each sample, to be kept together, as in cross_validation.
         :return: Dictionary with R2Y, Q2Y, R2X_Predictive and R2X_Orthogonal per number of components, the suggested
-        number of components (Suggested_ncomps, to use as ncomps) and of orthogonal components (Suggested_orthogonal),
-        both None if Q2Y is still increasing.
+            number of components (Suggested_ncomps, to use as ncomps) and of orthogonal components (Suggested_orthogonal),
+            both None if Q2Y is still increasing.
         :rtype: dict
         :raise ValueError: If total_comps is less than 2, or the data are invalid.
         """
@@ -900,12 +900,12 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         :type y: numpy.ndarray, shape [n_samples] or [n_samples, 1]
         :param int nperms: Number of permutations to perform.
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        GroupKFold if there are groups.
+            GroupKFold if there are groups.
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param groups: Group of each sample, as in cross_validation. All the samples of a group must have the same Y.
         :type groups: array-like, shape [n_samples], or None
         :return: Permuted null distributions for the metrics and model parameters (with the observed metrics under
-        'Observed'), and the permutation p-values, (number of permuted values >= observed + 1) / (nperms + 1).
+            'Observed'), and the permutation p-values, (number of permuted values >= observed + 1) / (nperms + 1).
         :rtype: tuple of 2 dict
         """
         x, y = self._check_x(x), self._permutation_y(y)

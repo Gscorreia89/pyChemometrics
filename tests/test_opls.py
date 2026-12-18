@@ -519,6 +519,47 @@ class TestChemometricsOrthogonalPLS(unittest.TestCase):
             single = ChemometricsOrthogonalPLS(ncomps=1).fit(x, y)
             self.assertEqual(single.plot_scores().get_xlabel(), 'Sample Index')
 
+    def test_splot(self):
+        x, y = self.x, self.y
+        # Pareto scaling, where the covariance and the correlation are different
+        model = ChemometricsOrthogonalPLS(ncomps=3, xscaler=ChemometricsScaler(0.5)).fit(x, y)
+        scaled, scores = model.x_scaler.transform(x), model.scores_t[:, 0]
+        covariance = np.array([np.cov(scores, column)[0, 1] for column in scaled.T])
+        correlation = np.array([np.corrcoef(scores, column)[0, 1] for column in scaled.T])
+        with mock.patch.object(plt, 'show'):
+            ax = model.plot_splot(top=3)
+            points = ax.collections[0].get_offsets()
+            assert_allclose(points[:, 0], covariance, atol=1e-10)
+            assert_allclose(points[:, 1], correlation, atol=1e-10)
+            self.assertTrue(np.all(np.abs(points[:, 1]) <= 1))
+            self.assertEqual(len(ax.texts), 3)
+            self.assertIn('p[1]', ax.get_xlabel())
+            self.assertIn('p(corr)[1]', ax.get_ylabel())
+            # Unit variance scaling: a straight line
+            points = self.model.plot_splot().collections[0].get_offsets()
+            self.assertAlmostEqual(abs(np.corrcoef(points[:, 0], points[:, 1])[0, 1]), 1, places=10)
+            # Names from the DataFrame, colors, and given axes
+            names = ['v{0}'.format(i) for i in range(x.shape[1])]
+            framed = ChemometricsOrthogonalPLS(ncomps=2, xscaler=ChemometricsScaler(0.5)).fit(pds.DataFrame(x, columns=names), y)
+            _, axes = plt.subplots()
+            self.assertIs(framed.plot_splot(color=np.abs(framed.VIP()), color_label='VIP', ax=axes), axes)
+            self.assertTrue(all(text.get_text() in names for text in axes.texts))
+            with self.assertRaises(ValueError):
+                model.plot_splot(names=names[:-1])
+            with self.assertRaises(ValueError):
+                model.plot_splot(color=np.ones(3))
+        with self.assertRaises(AttributeError):
+            ChemometricsOrthogonalPLS().plot_splot()
+        figure = model.plot_splot(interactive=True)
+        assert_allclose(np.asarray(figure.data[-1].x, dtype=float), covariance, atol=1e-10)
+        # The discriminant model has the same plot
+        labels = np.where(y > np.median(y), 'a', 'b')
+        classifier = ChemometricsOrthogonalPLSDA(ncomps=2, xscaler=ChemometricsScaler(0.5)).fit(x, labels)
+        with mock.patch.object(plt, 'show'):
+            points = classifier.plot_splot().collections[0].get_offsets()
+        scaled, scores = classifier.x_scaler.transform(x), classifier.scores_t[:, 0]
+        assert_allclose(points[:, 1], [np.corrcoef(scores, column)[0, 1] for column in scaled.T], atol=1e-10)
+
 
 class TestChemometricsOrthogonalPLSDA(unittest.TestCase):
 

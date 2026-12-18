@@ -19,7 +19,7 @@ import sys
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
 # documentation root, use os.path.abspath to make it absolute, like shown here.
-sys.path.append(os.path.abspath('..'))
+sys.path.insert(0, os.path.abspath('..'))
 
 from pyChemometrics import __version__
 
@@ -69,7 +69,7 @@ release = __version__
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = 'en'
 
 # There are two options for replacing |today|: either, you set today to some
 # non-false value, then it is used:
@@ -293,3 +293,16 @@ texinfo_documents = [
 # texinfo_no_detailmenu = False
 
 autodoc_member_order = 'bysource'
+
+
+def _skip_scikit_learn_members(app, what, name, obj, skip, options):
+    """Leave out the methods the classes inherit from scikit-learn (set_params, set_output, the set_*_request metadata
+    routing methods...). Their docstrings refer to pages of the scikit-learn documentation, which do not exist here."""
+    module = getattr(obj, '__module__', None) or ''
+    if module.startswith('sklearn') or (name.startswith('set_') and name.endswith('_request')):
+        return True
+    return skip
+
+
+def setup(app):
+    app.connect('autodoc-skip-member', _skip_scikit_learn_members)

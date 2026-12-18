@@ -199,12 +199,12 @@ class ChemometricsOrthogonalPLSDA(ClassifierMixin, ChemometricsOrthogonalPLS, au
         :param y: Class of each sample.
         :type y: numpy.ndarray, shape [n_samples]
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        StratifiedGroupKFold if there are groups (with less folds if a class has less than 7 groups).
+            StratifiedGroupKFold if there are groups (with less folds if a class has less than 7 groups).
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param bool outputdist: Output the values of every cross-validation round.
         :param groups: Group of each sample, such as the subject in a study with replicates. The samples of a group are
-        always kept together, otherwise the results are too optimistic. cv_method must do that too
-        (StratifiedGroupKFold, LeaveOneGroupOut...).
+            always kept together, otherwise the results are too optimistic. cv_method must do that too
+            (StratifiedGroupKFold, LeaveOneGroupOut...).
         :type groups: array-like, shape [n_samples], or None
         :return: Adds a dictionary cvParameters to the object, containing the cross validation results
         :raise TypeError: If the cv_method passed is not a scikit-learn CrossValidator object.
@@ -280,7 +280,7 @@ class ChemometricsOrthogonalPLSDA(ClassifierMixin, ChemometricsOrthogonalPLS, au
         :type y: numpy.ndarray, shape [n_samples]
         :param int nperms: Number of permutations to perform.
         :param cv_method: An instance of a scikit-learn CrossValidator object, by default a random 7-fold, or
-        StratifiedGroupKFold if there are groups (with less folds if a class has less than 7 groups).
+            StratifiedGroupKFold if there are groups (with less folds if a class has less than 7 groups).
         :type cv_method: BaseCrossValidator, BaseShuffleSplit or None
         :param groups: Group of each sample, as in cross_validation. All the samples of a group must have the same class.
         :type groups: array-like, shape [n_samples], or None

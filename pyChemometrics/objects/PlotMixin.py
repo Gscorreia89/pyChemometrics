@@ -115,20 +115,20 @@ class PlotMixin(metaclass=ABCMeta):
         :param comps: Component to plot, starting from 0 as in plot_scores, or two components for 'scatter'.
         :param str kind: 'spectrum', 'nmr', 'lcms', 'bar' or 'scatter'.
         :param str parameter: 'p' for the loadings. The PLS models also have 'w', 'ws', 'beta' and 'VIP', and the last two
-        are for the whole model instead of a component.
+            are for the whole model instead of a component.
         :param xaxis: ppm, wavenumber or retention time of each variable. The default for spectra are the names of the
-        variables in the DataFrame used to fit the model, if these are numbers.
+            variables in the DataFrame used to fit the model, if these are numbers.
         :param yaxis: m/z of each variable, for 'lcms'.
         :param color: Values, or classes in the 'scatter' plot, to color the variables. Use False for a single color.
         :param str color_label: Name of the color variable.
         :param names: Names of the variables. The default are the ones in the DataFrame used to fit the model.
         :param bool back_scale: Multiply 'p' or 'w' by the scale of each variable, to recover the shape of the spectra
-        in models with unit variance or Pareto scaling.
+            in models with unit variance or Pareto scaling.
         :param bool cross_val: Plot the mean of the cross-validation rounds with the jackknife standard errors. Only for
-        'spectrum', 'nmr' and 'bar'.
+            'spectrum', 'nmr' and 'bar'.
         :param sigma: Number of standard errors to show.
         :param int top: Number of variables shown in 'bar' (20 by default), or with their name in the static version of
-        'lcms' and 'scatter' (5 by default).
+            'lcms' and 'scatter' (5 by default).
         :param int response: Y variable for beta, starting from 1.
         :param bool interactive: Use plotly instead of matplotlib, to zoom and to see the values of each variable.
         :param ax: matplotlib axes where to draw, by default in a new figure.
@@ -255,7 +255,7 @@ class PlotMixin(metaclass=ABCMeta):
         samples are split. The rounds share most of the training samples, so the boxes are not confidence intervals.
 
         :param metrics: List with some of the metrics in cvParameters['Rounds']. By default, R2X for PCA, R2Y and R2X for PLS,
-        and the classification metrics for the classifiers.
+            and the classification metrics for the classifiers.
         :param bool interactive: Use plotly instead of matplotlib.
         :param ax: matplotlib axes where to draw, by default in a new figure.
         :return: matplotlib axes or plotly Figure

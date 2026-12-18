@@ -120,7 +120,9 @@ def loadings_scatter(x, y, names, color, color_label, top, title, xlabel, ylabel
     ax.axhline(0, color=NEUTRAL, linewidth=0.8, zorder=1)
     ax.axvline(0, color=NEUTRAL, linewidth=0.8, zorder=1)
     _colored_points(ax, x, y, color, color_label, s=25, linewidths=0.3)
-    _label_points(ax, x, y, names, np.argsort(x ** 2 + y ** 2)[::-1][:top])
+    # Each axis as a fraction of its largest value, as the two can have different units
+    distance = (x / (np.max(np.abs(x)) or 1)) ** 2 + (y / (np.max(np.abs(y)) or 1)) ** 2
+    _label_points(ax, x, y, names, np.argsort(distance)[::-1][:top])
     return ax
 
 

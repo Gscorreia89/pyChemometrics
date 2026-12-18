@@ -25,13 +25,13 @@ class PLSPlotMixin(PlotMixin, metaclass=ABCMeta):
 
         :param comps: One or two components to plot, starting from 0. Only one for scores='tu'.
         :param color: Variable used to color points: class labels, or a continuous variable (non-integer numbers, or more than
-        10 different integers)
+            10 different integers)
         :param str color_label: Name of the color variable
         :param labels: Names of the samples, by default their position
         :param str scores: 't' for the scores of X, 'u' for the scores of Y, or 'tu' for one against the other in the same
-        component, with a line for the inner relation between them (U = Tb)
+            component, with a line for the inner relation between them (U = Tb)
         :param bool held_out: Plot the T scores obtained for each sample during cross-validation, when it was not used to fit
-        the model (the average, if this happened more than once). The limit is the one from the fitted model.
+            the model (the average, if this happened more than once). The limit is the one from the fitted model.
         :param float alpha: Significance level of the Hotelling T2 limit
         :param bool interactive: Use plotly instead of matplotlib, to zoom and to see the name of each sample
         :param ax: matplotlib axes where to draw, by default in a new figure
@@ -121,7 +121,7 @@ class PLSPlotMixin(PlotMixin, metaclass=ABCMeta):
         Plot one of the model parameters.
 
         :param str parameter: With one value per X variable: the weights 'w', loadings 'p', rotations 'ws', coefficients
-        'beta' or 'VIP'. With one value per Y variable: the weights 'c', loadings 'q' or rotations 'cs'.
+            'beta' or 'VIP'. With one value per Y variable: the weights 'c', loadings 'q' or rotations 'cs'.
         :param int component: Component to plot, starting from 1. Not used for beta and VIP, which are for the whole model.
         :param bool cross_val: Plot the mean of the cross-validation rounds, with the jackknife standard errors.
         :param sigma: Number of standard errors to show.

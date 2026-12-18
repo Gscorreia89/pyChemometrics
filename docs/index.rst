@@ -21,6 +21,7 @@ The pyChemometrics object classes
 =================================
 
 .. automodule:: pyChemometrics
+  :no-index:
 
 A detailed description of the main classes and their methods included in
 the package is available in :doc:`objects`.
