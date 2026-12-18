@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyChemometrics"
+dynamic = ["version"]
+description = "The pyChemometrics provides objects which wrap pre-existing scikit-learn PCA and PLS algorithms and adds model assessment metrics and functions common in the Chemometrics literature."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Gonçalo Correia", email = "gscorreia89@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.8",
+    "matplotlib>=3.9",
+    "seaborn>=0.13.2",
+]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[project.optional-dependencies]
+interactive = ["plotly>=6"]
+test = ["pandas>=2.2.3", "plotly>=6", "coverage[toml]"]
+docs = ["sphinx", "sphinx-rtd-theme"]
+
+[project.urls]
+Homepage = "https://github.com/Gscorreia89/pyChemometrics/"
+Documentation = "http://pychemometrics.readthedocs.io/en/stable/"
+
+[tool.setuptools]
+packages = ["pyChemometrics", "pyChemometrics.objects", "pyChemometrics.utils"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pyChemometrics.__version__" }
+
+[tool.coverage.run]
+source = ["pyChemometrics"]
