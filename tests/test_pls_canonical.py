@@ -13,6 +13,7 @@ from sklearn.cross_decomposition import PLSCanonical, PLSRegression
 from sklearn.model_selection import KFold
 
 from pyChemometrics import ChemometricsPLS, ChemometricsPLSCanonical, ChemometricsScaler
+from pyChemometrics.objects.ChemometricsPLS import NIPALS_DEFAULTS
 
 
 def sum_squares(values):
@@ -46,7 +47,7 @@ class TestChemometricsPLSCanonical(unittest.TestCase):
 
     def test_decomposition(self):
         model, xscaled, yscaled = self.model, self.xscaled, self.yscaled
-        reference = PLSCanonical(self.ncomps, scale=False).fit(xscaled, yscaled)
+        reference = PLSCanonical(self.ncomps, scale=False, **NIPALS_DEFAULTS).fit(xscaled, yscaled)
         scores_t, scores_u = reference.transform(xscaled, yscaled)
         assert_allclose(model.scores_t, scores_t, atol=1e-10)
         assert_allclose(model.scores_u, scores_u, atol=1e-10)
@@ -65,7 +66,7 @@ class TestChemometricsPLSCanonical(unittest.TestCase):
         assert_allclose(scores_u.T @ (yscaled - scores_u @ model.loadings_q.T), 0, atol=1e-8)
         # Unlike in PLS regression, the weights and loadings of Y are different
         self.assertGreater(np.max(np.abs(model.weights_c - model.loadings_q)), 0.01)
-        regression = PLSRegression(self.ncomps, scale=False).fit(xscaled, yscaled)
+        regression = PLSRegression(self.ncomps, scale=False, **NIPALS_DEFAULTS).fit(xscaled, yscaled)
         assert_allclose(model.scores_t[:, 0], regression.x_scores_[:, 0], rtol=1e-4)
         self.assertGreater(np.max(np.abs(model.scores_t[:, 1] - regression.x_scores_[:, 1])), 0.01)
 

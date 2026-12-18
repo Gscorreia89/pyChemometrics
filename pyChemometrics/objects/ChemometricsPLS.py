@@ -34,7 +34,9 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
     :type xscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
     :param yscaler: Scaler object for the Y data vector/matrix.
     :type yscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
-    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm.
+    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm. The default
+        tolerance of the NIPALS iterations is tol=1e-12, with max_iter=5000, stricter than in scikit-learn (1e-06 and 500),
+        where models with more than one Y variable have weights with errors of about 1e-4.
     :raise TypeError: If the pca_algorithm or scaler objects are not of the right class.
     """
 
@@ -115,7 +117,7 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         try:
 
             # Perform the check with is instance but avoid abstract base class runs.
-            pls_algorithm = pls_algorithm(ncomps, scale=False, **pls_type_kwargs)
+            pls_algorithm = pls_algorithm(ncomps, scale=False, **{**NIPALS_DEFAULTS, **pls_type_kwargs})
             if not isinstance(pls_algorithm, self._algorithm_type):
                 raise TypeError("Only {0} is supported as the pls_algorithm".format(self._algorithm_type.__name__))
             if not (isinstance(xscaler, TransformerMixin) or xscaler is None):
@@ -1529,6 +1531,11 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         for k, v in self.__dict__.items():
             setattr(result, k, deepcopy(v, memo))
         return result
+
+
+# scikit-learn stops when the squared change of the weights is below tol, so its default (1e-06) leaves errors of about
+# 1e-4 in the weights of models with several Y variables. Models with a single y need no iterations.
+NIPALS_DEFAULTS = {'tol': 1e-12, 'max_iter': 5000}
 
 
 def _inner_relations(yscaled, scores_t, weights_c, loadings_q):

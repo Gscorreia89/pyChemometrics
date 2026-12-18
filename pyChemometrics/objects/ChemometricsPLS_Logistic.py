@@ -21,7 +21,8 @@ class ChemometricsPLS_Logistic(ChemometricsPLSDA):
     :param logreg_algorithm: Scikit-learn logistic regression class, or a function returning a configured object.
     :param xscaler: Scaler object for X data matrix.
     :type xscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
-    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm.
+    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm. The defaults
+        for NIPALS are tol=1e-12 and max_iter=5000, as in ChemometricsPLS.
     :raise TypeError: If the pca_algorithm or scaler objects are not of the right class.
     """
 

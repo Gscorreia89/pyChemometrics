@@ -24,7 +24,8 @@ class ChemometricsPLS_LDA(ChemometricsPLSDA):
     :type xscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
     :param yscaler: Not used, as y contains class labels. Kept for compatibility.
     :type yscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
-    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm.
+    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm. The defaults
+        for NIPALS are tol=1e-12 and max_iter=5000, as in ChemometricsPLS.
     :raise TypeError: If the pca_algorithm or scaler objects are not of the right class.
     """
 

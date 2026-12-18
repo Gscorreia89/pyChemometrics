@@ -39,7 +39,8 @@ class ChemometricsPLSCanonical(ChemometricsPLS, auto_wrap_output_keys=None):
     :type xscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
     :param yscaler: Scaler object for the Y data vector/matrix.
     :type yscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
-    :param kwargs pls_type_kwargs: Keyword arguments for scikit-learn's PLSCanonical, such as algorithm='svd'.
+    :param kwargs pls_type_kwargs: Keyword arguments for scikit-learn's PLSCanonical, such as algorithm='svd'. The defaults
+        for NIPALS are tol=1e-12 and max_iter=5000, as in ChemometricsPLS.
     :raise TypeError: If the scaler objects are not Scikit-learn TransformerMixin objects or None.
     """
 

@@ -17,6 +17,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from pyChemometrics import ChemometricsPLSDA, ChemometricsPLS_LDA, ChemometricsPLS_Logistic
+from pyChemometrics.objects.ChemometricsPLS import NIPALS_DEFAULTS
 from pyChemometrics.utils._splits import FixedSplits, default_cv
 
 
@@ -75,7 +76,7 @@ class TestPLSClassifiers(unittest.TestCase):
         for model_class, kwargs, classifier in classifiers:
             for data_name, (x, y) in self.datasets.items():
                 with self.subTest(classifier=classifier, data=data_name):
-                    pipeline = make_pipeline(StandardScaler(), PLSScores(2, scale=False), classifier)
+                    pipeline = make_pipeline(StandardScaler(), PLSScores(2, scale=False, **NIPALS_DEFAULTS), classifier)
                     model = model_class(ncomps=2, **kwargs)
                     model.fit(x, y)
                     assert_array_equal(model.predict(x), pipeline.fit(x, y).predict(x))
@@ -140,7 +141,7 @@ class TestPLSClassifiers(unittest.TestCase):
         dummy = dummy if dummy.shape[1] > 2 else dummy[:, [1]]
         press = 0
         for train, test in self.cv.split(x, y):
-            pls = make_pipeline(StandardScaler(), PLSRegression(2, scale=False)).fit(x[train], dummy[train])
+            pls = make_pipeline(StandardScaler(), PLSRegression(2, scale=False, **NIPALS_DEFAULTS)).fit(x[train], dummy[train])
             press += np.sum((dummy[test] - pls.predict(x[test]).reshape(dummy[test].shape)) ** 2)
         self.assertAlmostEqual(model.cvParameters['PLS']['Q2Y'], 1 - press / np.sum((dummy - dummy.mean(0)) ** 2))
 

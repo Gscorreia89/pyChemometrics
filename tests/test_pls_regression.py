@@ -15,9 +15,11 @@ from sklearn.model_selection import (GroupKFold, KFold, LeaveOneOut, PredefinedS
                                      StratifiedKFold)
 from sklearn.preprocessing import StandardScaler
 
-from pyChemometrics import (ChemometricsScaler, ChemometricsPLS, ChemometricsPLSDA, ChemometricsPLS_LDA,
+from pyChemometrics import (ChemometricsScaler, ChemometricsPLS, ChemometricsPLSCanonical, ChemometricsPLSDA,
+                            ChemometricsPLS_LDA,
                             ChemometricsPLS_Logistic)
 from pyChemometrics.utils._diagnostics import suggested_ncomps
+from pyChemometrics.objects.ChemometricsPLS import NIPALS_DEFAULTS
 
 """
 
@@ -353,7 +355,7 @@ class TestPLS(unittest.TestCase):
             press = total = 0
             for fold, (train, test) in enumerate(cv.split(self.xmat)):
                 x_scaler, y_scaler = StandardScaler().fit(self.xmat[train]), StandardScaler().fit(ymat[train])
-                pls = PLSRegression(3, scale=False).fit(x_scaler.transform(self.xmat[train]), y_scaler.transform(ymat[train]))
+                pls = PLSRegression(3, scale=False, **NIPALS_DEFAULTS).fit(x_scaler.transform(self.xmat[train]), y_scaler.transform(ymat[train]))
                 press += np.sum((y_scaler.transform(ymat[test]) - pls.predict(x_scaler.transform(self.xmat[test]))) ** 2)
                 total += np.sum(((ymat[test] - ymat.mean(axis=0)) / y_scaler.scale_) ** 2)
                 assert_allclose(params['CV_Beta'][fold], pls.coef_.T)
@@ -495,7 +497,7 @@ class TestPLSStatistics(unittest.TestCase):
         for train, test in LeaveOneOut().split(x):
             sd = y[train].std()
             x_scaler = StandardScaler().fit(x[train])
-            pls = PLSRegression(2, scale=False).fit(x_scaler.transform(x[train]), y[train] / sd)
+            pls = PLSRegression(2, scale=False, **NIPALS_DEFAULTS).fit(x_scaler.transform(x[train]), y[train] / sd)
             press += np.sum((y[test] / sd - pls.predict(x_scaler.transform(x[test])).ravel()) ** 2)
             total += np.sum(((y[test] - y.mean()) / sd) ** 2)
         model = ChemometricsPLS(ncomps=2, yscaler=ChemometricsScaler(1))
@@ -558,6 +560,29 @@ class TestPLSMultiY(unittest.TestCase):
         x = t @ rng.standard_normal((4, p)) + rng.standard_normal((n, p))
         return x, t @ rng.standard_normal((4, q)) + 0.5 * rng.standard_normal((n, q))
 
+    def test_nipals_tolerance(self):
+        """The first weights are the dominant singular vectors of X'Y, which the default tolerance reaches closely."""
+        x, y = self.simulate(4)
+        xscaled, yscaled = ChemometricsScaler(1).fit_transform(x), ChemometricsScaler(1).fit_transform(y)
+        left, _, right = np.linalg.svd(xscaled.T @ yscaled, full_matrices=False)
+
+        def weight_error(model):
+            model.fit(x, y)
+            return max(np.max(np.abs(np.abs(model.weights_w[:, 0]) - np.abs(left[:, 0]))),
+                       np.max(np.abs(np.abs(model.weights_c[:, 0]) / np.linalg.norm(model.weights_c[:, 0]) - np.abs(right[0]))))
+
+        scalers = {'xscaler': ChemometricsScaler(1), 'yscaler': ChemometricsScaler(1)}
+        for model_class in (ChemometricsPLS, ChemometricsPLSCanonical):
+            with self.subTest(model=model_class.__name__):
+                model = model_class(ncomps=2, **scalers)
+                self.assertEqual((model.pls_algorithm.tol, model.pls_algorithm.max_iter), (1e-12, 5000))
+                self.assertLess(weight_error(model), 1e-6)
+                # The scikit-learn defaults can still be chosen, and are less accurate
+                loose = model_class(ncomps=2, tol=1e-6, max_iter=500, **scalers)
+                self.assertEqual((loose.pls_algorithm.tol, loose.pls_algorithm.max_iter), (1e-6, 500))
+                self.assertGreater(weight_error(loose), weight_error(model))
+        self.assertEqual(ChemometricsPLSDA(ncomps=2).pls_algorithm.tol, 1e-12)
+
     def model(self, ncomps):
         return ChemometricsPLS(ncomps, xscaler=ChemometricsScaler(1), yscaler=ChemometricsScaler(1))
 
@@ -573,7 +598,7 @@ class TestPLSMultiY(unittest.TestCase):
             model = self.model(ncomps).fit(x, y)
             xscaled, yscaled = StandardScaler().fit_transform(x), StandardScaler().fit_transform(y)
             for total in range(1, ncomps + 1):
-                pls = PLSRegression(total, scale=False).fit(xscaled, yscaled)
+                pls = PLSRegression(total, scale=False, **NIPALS_DEFAULTS).fit(xscaled, yscaled)
                 y_residuals = yscaled - pls.predict(xscaled).reshape(yscaled.shape)
                 b_u, u, p = self.x_from_y(pls, yscaled, total)
                 x_residuals = xscaled - u @ b_u @ p.T
@@ -595,7 +620,7 @@ class TestPLSMultiY(unittest.TestCase):
         for q, ncomps in ((2, 2), (5, 3), (5, 5), (20, 4)):
             x, y = self.simulate(q)
             xscaled, yscaled = StandardScaler().fit_transform(x), StandardScaler().fit_transform(y)
-            pls = PLSCanonical(ncomps, scale=False).fit(xscaled, yscaled)
+            pls = PLSCanonical(ncomps, scale=False, **NIPALS_DEFAULTS).fit(xscaled, yscaled)
             if ncomps > 1:
                 self.assertFalse(np.allclose(pls.y_weights_, pls.y_loadings_, atol=1e-3))
             scores_t, scores_u = pls.transform(xscaled, yscaled)
@@ -635,7 +660,7 @@ class TestPLSMultiY(unittest.TestCase):
             for train, test in KFold(5).split(x):
                 x_scaler, y_scaler = StandardScaler().fit(x[train]), StandardScaler().fit(y[train])
                 xscaled, yscaled = x_scaler.transform(x), y_scaler.transform(y)
-                pls = PLSRegression(ncomps, scale=False).fit(xscaled[train], yscaled[train])
+                pls = PLSRegression(ncomps, scale=False, **NIPALS_DEFAULTS).fit(xscaled[train], yscaled[train])
                 b_u, _, p = self.x_from_y(pls, yscaled[train], ncomps)
                 u = yscaled[test] @ np.linalg.pinv(pls.y_weights_ @ pls.y_loadings_.T, rcond=1e-12) @ pls.y_weights_
                 for block, data, predicted in (('Y', yscaled, pls.predict(xscaled[test]).reshape(-1, q)),

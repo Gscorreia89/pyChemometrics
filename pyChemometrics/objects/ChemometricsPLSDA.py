@@ -5,7 +5,7 @@ from sklearn import metrics
 from sklearn.base import TransformerMixin, ClassifierMixin, clone
 from sklearn.cross_decomposition import PLSRegression
 
-from .ChemometricsPLS import (ChemometricsPLS, _inner_relations, _mean_per_sample, _nan_mean_std, _permutation_pvalue,
+from .ChemometricsPLS import (NIPALS_DEFAULTS, ChemometricsPLS, _inner_relations, _mean_per_sample, _nan_mean_std, _permutation_pvalue,
                               _r2_held_out, _tss)
 from .ChemometricsScaler import ChemometricsScaler
 from .PLSDAPlotMixin import PLSDAPlotMixin
@@ -28,7 +28,8 @@ class ChemometricsPLSDA(ClassifierMixin, PLSDAPlotMixin, ChemometricsPLS, auto_w
     :type xscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
     :param yscaler: Scaler object for the Y data vector/matrix.
     :type yscaler: ChemometricsScaler object, scaling/preprocessing objects from scikit-learn or None.
-    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm.
+    :param kwargs pls_type_kwargs: Keyword arguments to be passed during initialization of pls_algorithm. The defaults
+        for NIPALS are tol=1e-12 and max_iter=5000, as in ChemometricsPLS.
     :raise TypeError: If the pca_algorithm or scaler objects are not of the right class.
     """
 
@@ -66,7 +67,7 @@ class ChemometricsPLSDA(ClassifierMixin, PLSDAPlotMixin, ChemometricsPLS, auto_w
         """
         try:
             # Perform the check with is instance but avoid abstract base class runs.
-            pls_algorithm = pls_algorithm(ncomps, scale=False, **pls_type_kwargs)
+            pls_algorithm = pls_algorithm(ncomps, scale=False, **{**NIPALS_DEFAULTS, **pls_type_kwargs})
             if not isinstance(pls_algorithm, PLSRegression):
                 raise TypeError("Only PLSRegression is supported as the pls_algorithm")
             if not (isinstance(xscaler, TransformerMixin) or xscaler is None):
