@@ -5,7 +5,7 @@ name: pyChemometrics
 
 on:
   push:
-    branches: [ master, develop, "/^v\\d+\\.\\d+(\\.\\d+)?(-\\S*)?$/"]
+    branches: [ master, develop, "v[0-9]+.[0-9]+*" ]
   pull_request:
     branches: [ master, develop ]
 
