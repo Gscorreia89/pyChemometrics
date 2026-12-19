@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Gscorreia89/pyChemometrics/master/docs/_static/pychemometrics_logo.svg" alt="pyChemometrics logo" width="120" align="right">
+
 # pyChemometrics
 
 [![DOI](https://zenodo.org/badge/61749327.svg)](https://zenodo.org/badge/latestdoi/61749327) ![build](https://github.com/Gscorreia89/pyChemometrics/workflows/pyChemometrics/badge.svg?branch=master) ![Python 3.12 to 3.15](https://img.shields.io/badge/python-3.12--3.15-blue.svg) [![codecov](https://codecov.io/gh/gscorreia89/pyChemometrics/branch/master/graph/badge.svg)](https://codecov.io/gh/gscorreia89/pyChemometrics)
