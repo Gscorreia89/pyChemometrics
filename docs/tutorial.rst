@@ -699,12 +699,6 @@ new ones. The two measures are complementary:
 With the default ``alpha=0.05``, about 5% of the samples are beyond each limit even when there is nothing wrong with
 them. A sample is not an outlier to remove because it is flagged: look at why it is different first.
 
-.. warning::
-
-    The DmodX limit is too strict for new samples when the model was fitted with few samples. In simulations with normal
-    data, about 5% of new samples are flagged with 200 training samples, 10% with 40, and more than 20% with 15. The
-    Hotelling T2 limit doesn't have this problem.
-
 ``leverages`` is the influence of each sample on the model, and ``x_residuals`` returns the part of the data which the
 model doesn't describe.
 
