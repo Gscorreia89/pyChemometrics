@@ -670,8 +670,8 @@ class ChemometricsPLS(RegressorMixin, TransformerMixin, PLSPlotMixin, BaseEstima
         :raise AttributeError: Calling method without a fitted model.
         """
         try:
-            # Code not really adequate for each Y variable in the multi-Y case - SSy should be changed so
-            # that it is calculated for each y and not for the whole bloc
+            # With several Y variables this is the VIP for the whole Y block: each component is weighted by the sum of
+            # squares it explains of all of them together, and not of each one
             if self._isfitted is False:
                 raise AttributeError("Model is not fitted")
             if mode not in ['w', 'p', 'ws']:
