@@ -285,7 +285,7 @@ class TestPlots(unittest.TestCase):
                 ax = model.plot_cv_metrics('AUC')
                 self.assertEqual(len(ax.get_xticks()), len(auc))
                 shown = [label.get_text().replace('\n', ' ') for label in model.plot_cv_metrics().get_xticklabels()]
-                self.assertEqual('MCC' in shown, model.n_classes == 2)
+                self.assertIn('MCC', shown)
                 self.assertNotIn('R2Y', shown)
             metric = 'R2X'
             ax = model.plot_cv_metrics([metric])

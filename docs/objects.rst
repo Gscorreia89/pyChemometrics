@@ -1,7 +1,8 @@
-pyChemometrics objects
-----------------------
+Reference
+---------
 
-Reference guide for the pyChemometrics objects.
+All the classes of the package, with their parameters and methods. The :doc:`tutorial <tutorial>` shows how they are
+used together.
 
 .. automodule:: pyChemometrics
 

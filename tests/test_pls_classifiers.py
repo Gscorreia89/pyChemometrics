@@ -166,6 +166,25 @@ class TestPLSClassifiers(unittest.TestCase):
         self.assertEqual(params['Mean_ROC'].shape, (101,) if n_classes == 2 else (n_classes, 101))
         self.assertEqual(len(params['CV_TrainConfusionMatrix']), 5)
 
+    def test_matthews_correlation(self):
+        # Defined for any number of classes, from the whole confusion matrix (Gorodkin's multiclass form)
+        for name, (x, y) in self.datasets.items():
+            for model_class, key in self.models.values():
+                with self.subTest(data=name, model=model_class.__name__):
+                    model = model_class(ncomps=2)
+                    model.fit(x, y)
+                    results = model.modelParameters[key]
+                    confusion = results['ConfusionMatrix'].astype(float)
+                    total, correct = confusion.sum(), np.trace(confusion)
+                    true, predicted = confusion.sum(axis=1), confusion.sum(axis=0)
+                    expected = (correct * total - true @ predicted) / np.sqrt(
+                        (total ** 2 - predicted @ predicted) * (total ** 2 - true @ true))
+                    assert_allclose(results['MatthewsMCC'], expected)
+                    model.cross_validation(x, y, cv_method=self.cv, outputdist=True)
+                    rounds = model.cvParameters[key]['CV_TestMCC']
+                    self.assertTrue(np.all(np.isfinite(rounds)))
+                    assert_allclose(model.cvParameters[key]['Mean_MCC'], rounds.mean())
+
     def test_cv_class_missing_in_training(self):
         x, y = self.datasets['multi']
         order = np.argsort(y)

@@ -57,7 +57,9 @@ def suggested_ncomps(q2):
 def classification_metrics(classes, y, y_pred, class_score):
     """
     Classification metrics. In binary classification the second class (in sorted order) is the positive one,
-    for more classes precision, recall and f1 are weighted averages, and there is one ROC curve per class.
+    for more classes precision, recall and f1 are weighted averages, and there is one ROC curve per class. The Matthews
+    correlation coefficient is calculated from the whole confusion matrix (the multiclass form of Gorodkin, 2004), which
+    is the usual one when there are 2 classes.
 
     :param numpy.ndarray classes: Sorted class labels known by the model.
     :param numpy.ndarray y: Vector with the true class labels.
@@ -81,11 +83,9 @@ def classification_metrics(classes, y, y_pred, class_score):
 
     if len(classes) == 2:
         averaging = {'pos_label': classes[1]}
-        matthews_mcc = metrics.matthews_corrcoef(y, y_pred)
         roc_curve, auc_area = class_roc(y == classes[1], class_score.ravel())
     else:
         averaging = {'average': 'weighted'}
-        matthews_mcc = np.nan
         roc_curve, auc_area = map(list, zip(*[class_roc(y == label, class_score[:, idx])
                                               for idx, label in enumerate(classes)]))
 
@@ -95,5 +95,5 @@ def classification_metrics(classes, y, y_pred, class_score):
             'Precision': metrics.precision_score(y, y_pred, **averaging),
             'Recall': metrics.recall_score(y, y_pred, **averaging),
             'F1': metrics.f1_score(y, y_pred, **averaging),
-            '0-1Loss': metrics.zero_one_loss(y, y_pred), 'MatthewsMCC': matthews_mcc,
+            '0-1Loss': metrics.zero_one_loss(y, y_pred), 'MatthewsMCC': metrics.matthews_corrcoef(y, y_pred),
             'ClassPredictions': y_pred}

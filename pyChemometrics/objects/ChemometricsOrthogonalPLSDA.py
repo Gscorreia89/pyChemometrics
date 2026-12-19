@@ -164,7 +164,8 @@ class ChemometricsOrthogonalPLSDA(ClassifierMixin, ChemometricsOrthogonalPLS, au
     def _class_splits(self, x, y, cv_method, groups):
         """
 
-        Cross-validation splits for the class labels y, stratified by default.
+        Cross-validation splits for the class labels y. The default is a random 7-fold, which is stratified by class
+        only when groups are given.
 
         :raise ValueError: If a training set does not have both classes.
         """

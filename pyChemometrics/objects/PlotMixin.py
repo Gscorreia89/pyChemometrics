@@ -273,7 +273,7 @@ class PlotMixin(metaclass=ABCMeta):
             unknown = [metric for metric in metrics if not any(name.split(' (')[0] == metric or name == metric for name in rounds)]
             if unknown:
                 raise ValueError("Unknown metrics: {0}. Available: {1}".format(', '.join(unknown), ', '.join(rounds)))
-        # Some are not defined, such as the R2 of a single sample, or the MCC of more than 2 classes
+        # Some are not defined, such as the R2 of a single sample
         selected = {name: rounds[name] for name in selected if np.any(np.isfinite(rounds[name]['Held-out']))}
         if not selected:
             raise ValueError("None of the metrics can be calculated in the test sets, which might be too small. "

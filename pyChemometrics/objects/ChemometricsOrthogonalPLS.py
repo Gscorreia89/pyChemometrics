@@ -598,6 +598,10 @@ class ChemometricsOrthogonalPLS(RegressorMixin, TransformerMixin, OPLSPlotMixin,
         factor sqrt(N/(N - A - 1)), for N samples and A components. These samples are recognised by having the same values
         as in the training data, and can be mixed with new ones.
 
+        The critical value used to flag outliers is an approximation which is too strict for new samples when the model
+        was fitted with few samples: with normally distributed data and alpha = 0.05, about 5% of new samples are above
+        it with 200 training samples, 10% with 40 and more than 20% with 15.
+
         :param x: data matrix [n samples, m variables]
         :return: The Normalised DmodX measure for each sample
         :raise ValueError: If the model has too many components to leave any residual variation.

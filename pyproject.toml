@@ -35,7 +35,7 @@ docs = ["sphinx", "sphinx-rtd-theme"]
 
 [project.urls]
 Homepage = "https://github.com/Gscorreia89/pyChemometrics/"
-Documentation = "http://pychemometrics.readthedocs.io/en/stable/"
+Documentation = "https://pychemometrics.readthedocs.io/en/stable/"
 
 [tool.setuptools]
 packages = ["pyChemometrics", "pyChemometrics.objects", "pyChemometrics.utils"]
