@@ -1,5 +1,5 @@
 # On a version tag (v1.2.3): build the distributions, install the built wheel on every supported Python and run the
-# unit tests against it, then upload to PyPI.
+# unit tests against it, upload to PyPI, then create the GitHub release.
 
 name: pyChemometrics
 
@@ -73,3 +73,20 @@ jobs:
         user: __token__
         password: ${{ secrets.PYPI_PYCHEMOMETRICS_GITHUBACTIONS }}
         skip-existing: true
+
+  release:
+    # GitHub release for the tag, with notes generated from the commits and pull requests since the previous release
+    # and the same files that were uploaded to PyPI
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: dist
+        path: dist/
+    - name: Create the GitHub release
+      run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "pyChemometrics ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+      env:
+        GH_TOKEN: ${{ github.token }}
