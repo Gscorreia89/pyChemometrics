@@ -5,7 +5,7 @@ name: pyChemometrics
 
 on:
   push:
-    branches: [ master, develop, "/^v\\d+\\.\\d+(\\.\\d+)?(-\\S*)?$/"]
+    branches: [ master, develop, "v[0-9]+.[0-9]+*" ]
   pull_request:
     branches: [ master, develop ]
 
@@ -14,28 +14,40 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: [3.7, 3.8, 3.9]
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        pip install .
-        pip install -r requirements.txt
-        pip install xlrd
-        pip install coverage
-        pip install codecov
-        pip install wheel
+    - name: Install
+      run: python -m pip install -e ".[test]"
     - name: Test
       run: |
         coverage run -m unittest discover
+        coverage xml
+      env:
+        MPLBACKEND: Agg
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v1
+      uses: codecov/codecov-action@v7
       with:
         flags: unittests
         name: codecov-umbrella
-        fail_ci_if_error: true
+        token: ${{ secrets.CODECOV_TOKEN }}
+        fail_ci_if_error: false
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+    - name: Install
+      run: python -m pip install -e ".[docs]"
+    - name: Build the documentation
+      # Warnings are errors, as in the Read the Docs build
+      run: python -m sphinx -W --keep-going -b html docs docs/_build/html

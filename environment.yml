@@ -1,0 +1,22 @@
+# Development and test environment, with the latest Python:
+#   conda env create -f environment.yml
+#   conda activate pychemometrics
+#   python -m unittest discover
+name: pychemometrics
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.15
+  - numpy
+  - scipy
+  - scikit-learn>=1.10
+  - matplotlib
+  - seaborn
+  - pandas
+  - plotly
+  - coverage
+  - ipykernel
+  - pip
+  - pip:
+      - --editable .

@@ -4,22 +4,26 @@ import numpy
 from scipy import sparse
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.utils import check_array
-from sklearn.utils.extmath import _incremental_mean_and_var
-from sklearn.utils.sparsefuncs import (inplace_column_scale,
-                                       mean_variance_axis, incr_mean_variance_axis)
-from sklearn.utils.validation import check_is_fitted, FLOAT_DTYPES
+from sklearn.utils.sparsefuncs import inplace_column_scale, mean_variance_axis
+from sklearn.utils.validation import check_is_fitted
 
 """
 
-Source code adapted from scikit-learn preprocessing object StandardScaler. 
-(Original unadapted code can be found in version 0.19.1, "scikit-learn/sklearn/preprocessing/data.py") 
+Source code adapted from scikit-learn preprocessing object StandardScaler.
 
 """
+
+FLOAT_DTYPES = (numpy.float64, numpy.float32, numpy.float16)
 
 
 class ChemometricsScaler(BaseEstimator, TransformerMixin):
     """
     Extension of Scikit-learn's StandardScaler which allows scaling by different powers of the standard deviation.
+
+    The standard deviation is the population one (dividing by n, as in StandardScaler and numpy). Software which divides
+    by n - 1 gives scaled values smaller by a factor of ((n - 1) / n) ** (scale_power / 2), the same for all variables.
+    The mean and scale are always calculated in double precision, and the scaled data has the same type as the input.
+    Constant variables are centered but not scaled.
 
     :param scale_power: To which power should the standard deviation of each variable be raised for scaling. 0: Mean centering; 0.5: Pareto; 1:Unit Variance.
     :type scale_power: Float
@@ -41,13 +45,9 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
 
         """
 
-        # Checking one attribute is enough, because they are all set together
-        # in partial_fit
-        if hasattr(self, 'scale_'):
-            del self.scale_
-            del self.n_samples_seen_
-            del self.mean_
-            del self.var_
+        for attribute in ('scale_', 'n_samples_seen_', 'mean_', 'var_', 'n_features_in_'):
+            if hasattr(self, attribute):
+                delattr(self, attribute)
 
     def fit(self, X, y=None):
         """
@@ -87,49 +87,44 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
 
         """
 
-        X = check_array(X, accept_sparse=('csr', 'csc'), copy=self.copy,
-                        estimator=self, dtype=FLOAT_DTYPES)
+        # No need to copy, as X is not modified here
+        X = check_array(X, accept_sparse=('csr', 'csc'), dtype=FLOAT_DTYPES)
+
+        if sparse.issparse(X) and self.with_mean:
+            raise ValueError(
+                "Cannot center sparse matrices: pass `with_mean=False` "
+                "instead. See docstring for motivation and alternatives.")
+
+        if hasattr(self, 'n_samples_seen_'):
+            self._check_n_features(X)
+        else:
+            self.n_features_in_ = X.shape[1]
+            self.n_samples_seen_ = 0
+            self.mean_ = numpy.zeros(X.shape[1])
+            self.var_ = numpy.zeros(X.shape[1])
 
         # Even in the case of `with_mean=False`, we update the mean anyway
         # This is needed for the incremental computation of the var
-        # See incr_mean_variance_axis and _incremental_mean_variance_axis
-
+        n_new = X.shape[0]
         if sparse.issparse(X):
-            if self.with_mean:
-                raise ValueError(
-                    "Cannot center sparse matrices: pass `with_mean=False` "
-                    "instead. See docstring for motivation and alternatives.")
-            if self.with_std:
-                # First pass
-                if not hasattr(self, 'n_samples_seen_'):
-                    self.mean_, self.var_ = mean_variance_axis(X, axis=0)
-                    self.n_samples_seen_ = X.shape[0]
-                # Next passes
-                else:
-                    self.mean_, self.var_, self.n_samples_seen_ = \
-                        incr_mean_variance_axis(X, axis=0,
-                                                last_mean=self.mean_,
-                                                last_var=self.var_,
-                                                last_n=self.n_samples_seen_)
-            else:
-                self.mean_ = None
-                self.var_ = None
+            new_mean, new_var = mean_variance_axis(X.astype(numpy.float64), axis=0)
         else:
-            # First pass
-            if not hasattr(self, 'n_samples_seen_'):
-                self.mean_ = .0
-                self.n_samples_seen_ = 0
-                if self.with_std:
-                    self.var_ = .0
-                else:
-                    self.var_ = None
+            new_mean, new_var = _mean_and_var(X)
 
-            self.mean_, self.var_, self.n_samples_seen_ = \
-                _incremental_mean_and_var(X, self.mean_, self.var_,
-                                          self.n_samples_seen_)
+        n_total = self.n_samples_seen_ + n_new
+        delta = new_mean - self.mean_
+        if self.with_std:
+            self.var_ = (self.n_samples_seen_ * self.var_ + n_new * new_var +
+                         delta ** 2 * self.n_samples_seen_ * n_new / n_total) / n_total
+        else:
+            self.var_ = None
+        self.mean_ = self.mean_ + delta * (n_new / n_total)
+        self.n_samples_seen_ = n_total
 
         if self.with_std:
-            self.scale_ = _handle_zeros_in_scale(numpy.sqrt(self.var_)) ** self.scale_power
+            scale = numpy.sqrt(self.var_)
+            scale[_is_constant(self.var_, self.mean_, n_total)] = 1.
+            self.scale_ = scale ** self.scale_power
         else:
             self.scale_ = None
 
@@ -147,12 +142,12 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
         :return: Scaled version of the X data matrix.
         :rtype: numpy.ndarray, shape [n_samples, n_features]
         """
-        check_is_fitted(self, 'scale_')
+        check_is_fitted(self)
 
         copy = copy if copy is not None else self.copy
 
-        X = check_array(X, accept_sparse='csr', copy=copy,
-                        estimator=self, dtype=FLOAT_DTYPES)
+        X = check_array(X, accept_sparse='csr', copy=copy, dtype=FLOAT_DTYPES, force_writeable=True)
+        self._check_n_features(X)
 
         if sparse.issparse(X):
             if self.with_mean:
@@ -162,6 +157,7 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
             if self.scale_ is not None:
                 inplace_column_scale(X, 1 / self.scale_)
         else:
+            # These operations are done in double precision even if X is not, and only the result is rounded
             if self.with_mean:
                 X -= self.mean_
             if self.with_std:
@@ -178,31 +174,37 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
         :return: X data matrix with the scaling operation reverted.
         :rtype: numpy.ndarray, shape [n_samples, n_features]
         """
-        check_is_fitted(self, 'scale_')
+        check_is_fitted(self)
 
         copy = copy if copy is not None else self.copy
+
+        X = check_array(X, accept_sparse='csr', copy=copy, dtype=FLOAT_DTYPES, force_writeable=True,
+                        ensure_2d=False, ensure_all_finite=False)
+        self._check_n_features(X)
+
         if sparse.issparse(X):
             if self.with_mean:
                 raise ValueError(
                     "Cannot uncenter sparse matrices: pass `with_mean=False` "
                     "instead See docstring for motivation and alternatives.")
-            if not sparse.isspmatrix_csr(X):
-                X = X.tocsr()
-                copy = False
-            if copy:
-                X = X.copy()
             if self.scale_ is not None:
                 inplace_column_scale(X, self.scale_)
         else:
-            X = numpy.asarray(X)
-            if copy:
-                X = X.copy()
             if self.with_std:
                 X *= self.scale_
             if self.with_mean:
                 X += self.mean_
 
         return X
+
+    def _check_n_features(self, X):
+        """
+        Make sure that X has the variables used to fit the scaler, as numpy would silently broadcast a single one.
+        A vector can be a single sample, or multiple samples of a single variable.
+        """
+        if X.shape[-1] != self.n_features_in_ and not (X.ndim == 1 and self.n_features_in_ == 1):
+            raise ValueError("X has {0} features, but this scaler was fitted with {1} features".format(
+                X.shape[-1], self.n_features_in_))
 
     def __deepcopy__(self, memo):
         cls = self.__class__
@@ -213,20 +215,25 @@ class ChemometricsScaler(BaseEstimator, TransformerMixin):
         return result
 
 
-def _handle_zeros_in_scale(scale, copy=True):
+def _mean_and_var(X):
     """
-    Makes sure that whenever scale is zero, we handle it correctly.
-    This happens in most scalers when we have constant features.
+    Mean and (population) variance of each column in double precision, whatever the type of X.
+    Uses the corrected two-pass algorithm, see the Chan, Golub and LeVeque reference in partial_fit.
+    The sum of the deviations from the mean would be 0 without rounding errors, so it is used to correct for these.
     """
+    n_samples = X.shape[0]
+    mean = numpy.mean(X, axis=0, dtype=numpy.float64)
+    deviations = X - mean
+    correction = numpy.sum(deviations, axis=0) / n_samples
+    var = numpy.sum(deviations ** 2, axis=0) / n_samples - correction ** 2
+    # The subtraction can leave a small negative number instead of 0
+    return mean + correction, numpy.maximum(var, 0)
 
-    # if we are fitting on 1D arrays, scale might be a scalar
-    if numpy.isscalar(scale):
-        if scale == .0:
-            scale = 1.
-        return scale
-    elif isinstance(scale, numpy.ndarray):
-        if copy:
-            # New array to avoid side-effects
-            scale = scale.copy()
-        scale[scale == 0.0] = 1.0
-        return scale
+
+def _is_constant(var, mean, n_samples):
+    """
+    Detect the variables with a variance not distinguishable from the rounding errors obtained for a constant.
+    This is the error bound for the two-pass algorithm, also used in the scikit-learn StandardScaler.
+    """
+    eps = numpy.finfo(numpy.float64).eps
+    return var <= n_samples * eps * var + (n_samples * mean * eps) ** 2

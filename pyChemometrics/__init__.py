@@ -1,34 +1,49 @@
-from pyChemometrics.ChemometricsPCA import ChemometricsPCA
-from pyChemometrics.ChemometricsPLS import ChemometricsPLS
-from pyChemometrics.ChemometricsScaler import ChemometricsScaler
-from pyChemometrics.ChemometricsPLS_Logistic import ChemometricsPLS_Logistic
-from pyChemometrics.ChemometricsPLSDA import ChemometricsPLSDA
-from pyChemometrics.ChemometricsPLS_LDA import ChemometricsPLS_LDA
-
-__version__ = '0.13.5'
-
-__all__ = ['ChemometricsScaler', 'ChemometricsPCA', 'ChemometricsPLS',
-           'ChemometricsPLS_Logistic', 'ChemometricsPLSDA', 'ChemometricsPLS_LDA']
-
 """
-The pyChemometrics provides objects which wrap pre-existing scikit-learn PCA and PLS algorithms and adds 
-model assessment metrics and functions common in the Chemometrics literature.
+pyChemometrics provides the multivariate models most used in chemometrics and metabolomics, built on the scikit-learn
+PCA and PLS algorithms, with the validation statistics, tests and plots of the chemometric literature.
 
-ChemometricsScaler - Scaler object used in all objects, capable of performing a wide data scaling options seen in the
-chemometric and metabonomic literature (mean centering, pareto and unit variance scaling).
+Scaling and transformations:
 
-ChemometricsPCA - PCA analysis object.
+- ``ChemometricsScaler``: mean centring, Pareto and unit variance scaling (or any power of the standard deviation).
+- ``ChemometricsRobustScaler``: mean centring and scaling by the interquartile range, which is less affected by outliers.
+- ``ChemometricsGLog``: variance stabilising generalised logarithm transform, with its parameter estimated from the data.
 
-ChemometricsPLS - Object for Partial Least Squares regression analysis and regression quality metrics.
+Models:
 
-Chemometrics PLSDA - Object for Partial Least Squares Discriminant analysis (PLS followed by transformation of the 
-Y prediction into class membership). Supports both 1vs1 and Multinomial classification schemes (although ROC curves
-and quality control metrics for Multinomial are still work in progress).
+- ``ChemometricsPCA``: Principal Component Analysis.
+- ``ChemometricsPLS``: PLS regression, of one or several Y variables.
+- ``ChemometricsPLSCanonical``: PLS canonical, a symmetric model of two data blocks, where each one is deflated with its
+  own scores and predicted from the other in the same way.
+- ``ChemometricsOrthogonalPLS``: orthogonal PLS regression (O-PLS) of a single Y variable, with one predictive component
+  and the variation of X unrelated to Y in separate orthogonal components.
 
-ChemometricsPLS_Logistic - Object for Partial Least Squares followed by logistic regression on the scores. Alternative 
-for PLS-DA, where PLS is used as a pre-processing method and Logistic regression to obtain a more formal class 
-prediction method.
+Classifiers:
 
-ChemometricsPLS_LDA - Partial Least Squares followed by Quadratic discriminant analysis on the scores. Similar to
-ChemometricsPLS_Logistic.
+- ``ChemometricsPLSDA``: PLS discriminant analysis, for 2 or more classes.
+- ``ChemometricsPLS_Logistic``: PLS followed by logistic regression on the scores.
+- ``ChemometricsPLS_LDA``: PLS followed by quadratic (default) or linear discriminant analysis on the scores.
+- ``ChemometricsOrthogonalPLSDA``: orthogonal PLS discriminant analysis, for 2 classes.
+
+Any of the scalers can be used as the ``xscaler`` or ``yscaler`` of any model. All the models follow the scikit-learn
+estimator interface (``fit``, ``transform``, ``predict``, ``score``), and add cross-validation, permutation tests,
+outlier detection and plots.
 """
+
+from pyChemometrics.objects.ChemometricsPCA import ChemometricsPCA
+from pyChemometrics.objects.ChemometricsPLS import ChemometricsPLS
+from pyChemometrics.objects.ChemometricsScaler import ChemometricsScaler
+from pyChemometrics.objects.ChemometricsRobustScaler import ChemometricsRobustScaler
+from pyChemometrics.objects.ChemometricsGLog import ChemometricsGLog
+from pyChemometrics.objects.ChemometricsPLS_Logistic import ChemometricsPLS_Logistic
+from pyChemometrics.objects.ChemometricsPLSDA import ChemometricsPLSDA
+from pyChemometrics.objects.ChemometricsPLS_LDA import ChemometricsPLS_LDA
+from pyChemometrics.objects.ChemometricsOrthogonalPLS import ChemometricsOrthogonalPLS
+from pyChemometrics.objects.ChemometricsOrthogonalPLSDA import ChemometricsOrthogonalPLSDA
+from pyChemometrics.objects.ChemometricsPLSCanonical import ChemometricsPLSCanonical
+
+__version__ = '0.14.0'
+
+__all__ = ['ChemometricsScaler', 'ChemometricsRobustScaler', 'ChemometricsGLog', 'ChemometricsPCA', 'ChemometricsPLS',
+           'ChemometricsPLSCanonical',
+           'ChemometricsPLS_Logistic', 'ChemometricsPLSDA', 'ChemometricsPLS_LDA', 'ChemometricsOrthogonalPLS',
+           'ChemometricsOrthogonalPLSDA']
