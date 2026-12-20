@@ -77,11 +77,12 @@ the reference of all classes and methods.
  - `ChemometricsPCA`: Principal Component Analysis
  - `ChemometricsPLS`: Partial Least Squares regression
  - `ChemometricsPLSCanonical`: PLS canonical, a symmetric model of two data blocks
- - `ChemometricsOrthogonalPLS`: orthogonal PLS regression (O-PLS, Trygg and Wold) of a single Y variable
  - `ChemometricsPLSDA`: PLS discriminant analysis
- - `ChemometricsOrthogonalPLSDA`: orthogonal PLS discriminant analysis, for 2 classes
  - `ChemometricsPLS_Logistic`: logistic regression with the PLS scores as predictors
  - `ChemometricsPLS_LDA`: quadratic or linear discriminant analysis with the PLS scores as predictors
+ - `ChemometricsOrthogonalPLS`: orthogonal PLS regression (O-PLS, Trygg and Wold) of a single Y variable
+ - `ChemometricsOrthogonalPLSDA`: orthogonal PLS discriminant analysis, for 2 classes
+
 
 ### Development
 To create a conda environment with the latest supported Python and run the tests:
