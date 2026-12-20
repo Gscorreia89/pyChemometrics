@@ -1,0 +1,20 @@
+# Dependabot opens pull requests when the dependencies below have new versions.
+version: 2
+updates:
+  # The actions used by the workflows (checkout, setup-python, codecov, PyPI publish...), in a single pull request
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # The Python dependencies in pyproject.toml. These are minimum versions, so a pull request is only opened when a new
+  # release falls outside of the declared range.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    versioning-strategy: "increase-if-necessary"

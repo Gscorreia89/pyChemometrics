@@ -2,7 +2,7 @@
 
 # pyChemometrics
 
-[![DOI](https://zenodo.org/badge/61749327.svg)](https://zenodo.org/badge/latestdoi/61749327) ![build](https://github.com/Gscorreia89/pyChemometrics/workflows/pyChemometrics/badge.svg?branch=master) ![Python 3.12 to 3.15](https://img.shields.io/badge/python-3.12--3.15-blue.svg) [![codecov](https://codecov.io/gh/gscorreia89/pyChemometrics/branch/master/graph/badge.svg)](https://codecov.io/gh/gscorreia89/pyChemometrics)
+[![DOI](https://zenodo.org/badge/61749327.svg)](https://zenodo.org/badge/latestdoi/61749327) [![build](https://github.com/Gscorreia89/pyChemometrics/actions/workflows/pyChemometrics-test-ci.yml/badge.svg?branch=master)](https://github.com/Gscorreia89/pyChemometrics/actions/workflows/pyChemometrics-test-ci.yml) ![Python 3.12 to 3.15](https://img.shields.io/badge/python-3.12--3.15-blue.svg) [![codecov](https://codecov.io/gh/gscorreia89/pyChemometrics/branch/master/graph/badge.svg)](https://codecov.io/gh/gscorreia89/pyChemometrics)
 
 ### Description
 pyChemometrics provides the multivariate models most used in chemometrics and metabolomics, with the scaling options,
